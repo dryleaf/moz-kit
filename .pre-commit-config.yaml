@@ -1,0 +1,48 @@
+# uv run pre-commit install         check every commit
+# uv run pre-commit run --all-files check everything now
+#
+# Every tool comes from uv.lock, so a commit is checked by the same versions as in CI.
+repos:
+  - repo: local
+    hooks:
+      - id: lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+
+      - id: ruff
+        name: Ruff
+        entry: uv run --locked ruff check
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: format
+        name: Ruff format
+        entry: uv run --locked ruff format --check
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy src tests
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: pylint
+        name: Pylint
+        entry: uv run --locked pylint src tests
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: pyright
+        name: Pyright
+        entry: uv run --locked pyright
+        language: system
+        types: [python]
+        pass_filenames: false

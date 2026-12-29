@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: QA (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install Python and locked dev dependencies (no optional extras)
+        run: uv sync --locked --python "${{ matrix.python-version }}"
+
+      - name: Verify lockfile
+        run: uv lock --check
+
+      - name: Ruff format
+        run: uv run --locked ruff format --check .
+
+      - name: Ruff lint
+        run: uv run --locked ruff check .
+
+      - name: mypy
+        run: uv run --locked mypy src tests
+
+      - name: Pyright
+        run: uv run --locked pyright
+
+      - name: Pylint
+        run: uv run --locked pylint src tests
+
+      - name: Pytest with coverage
+        run: uv run --locked pytest --cov=mozkit
