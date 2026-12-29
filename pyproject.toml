@@ -1,0 +1,120 @@
+[project]
+name = "moz-kit"
+version = "0.1.0"
+description = "Interface-led utilities and domain contracts for Mozambican software services."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Josimar Lopes" },
+]
+keywords = ["mozambique", "validation", "telecom", "mpesa", "emola", "fintech"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Typing :: Typed",
+]
+
+# Keep the core strictly zero-dependency
+dependencies = []
+
+[project.optional-dependencies]
+# Optional convenience extras for users who want ready-made adapters
+pydantic = [
+    "pydantic>=2.14.4",
+]
+httpx2 = [
+    "httpx2>=2.18.4",
+]
+
+# Convenience meta-extra
+all = [
+    "moz-kit[pydantic,httpx2]"
+]
+
+# Plugin discovery group targeted by external packages (e.g. moz-kit-pro)
+[project.entry-points."mozkit.providers"]
+
+[project.urls]
+Homepage = "https://github.com/dryleaf/moz-kit"
+Repository = "https://github.com/dryleaf/moz-kit"
+Issues = "https://github.com/dryleaf/moz-kit/issues"
+
+[dependency-groups]
+lint = [
+    "mypy>=2.5.0",
+    "pylint>=4.2.1",
+    "pyright>=1.1.414",
+    "ruff>=0.17.8",
+]
+test = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-mock>=3.17.0",
+]
+dev = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    "pre-commit>=4.7.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mozkit"]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = [
+    "raise NotImplementedError",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "PT", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+
+[tool.pylint.main]
+py-version = "3.11"
+ignore-paths = [
+    ".uv-cache/.*$",
+    ".venv/.*$",
+]
+
+[tool.pylint.basic]
+good-names = ["i", "j", "k", "ex", "Run", "_", "dt", "tz", "bi", "id", "ok", "pt", "en"]
+
+[tool.pylint."messages control"]
+disable = ["too-few-public-methods"]
