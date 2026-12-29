@@ -47,5 +47,5 @@ jobs:
       - name: Pylint
         run: uv run --locked pylint src tests
 
-      - name: Pytest with coverage
-        run: uv run --locked pytest --cov=mozkit
+      - name: Pytest with 100% coverage
+        run: uv run --locked pytest --cov=mozkit --cov-fail-under=100
