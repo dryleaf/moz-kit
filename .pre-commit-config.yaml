@@ -46,3 +46,10 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+
+      - id: pytest
+        name: Pytest (100% coverage)
+        entry: uv run --locked pytest --cov=mozkit --cov-fail-under=100
+        language: system
+        types: [python]
+        pass_filenames: false
